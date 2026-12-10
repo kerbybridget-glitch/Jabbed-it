@@ -1,0 +1,10 @@
+{
+  "name": "JABBED-IT",
+  "short_name": "JABBED-IT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1411",
+  "theme_color": "#101714",
+  "description": "Your shots. Your progress. Your journey."
+}
