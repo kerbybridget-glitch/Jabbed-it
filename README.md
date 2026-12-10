@@ -27,3 +27,7 @@ This repository includes a GitHub Actions workflow that deploys the static web a
 
 ## Privacy and safety
 Data is stored in browser localStorage on this device and is not encrypted or synchronised. Export backups regularly; clearing Safari website data may erase records. Automatic email forwarding, Gmail, pharmacy integrations, Apple Health, AI food recognition, and dependable scheduled iOS reminders require further implementation. The app does not calculate doses or recommend treatment. It is a personal tracking prototype, not a medical device.
+
+
+## GitHub Pages deployment
+Pages source is configured to GitHub Actions. The workflow deploys the static PWA from the repository root.
