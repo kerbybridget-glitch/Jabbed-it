@@ -31,3 +31,17 @@ Data is stored in browser localStorage on this device and is not encrypted or sy
 
 ## GitHub Pages deployment
 Pages source is configured to GitHub Actions. The workflow deploys the static PWA from the repository root.
+
+
+## Device support
+The interface is responsive for:
+- iPhone and Android phones: compact layout, bottom tab bar, safe-area padding, large touch targets, and 16px form controls to avoid iOS input zoom.
+- iPad and Android tablets: wider forms and four-column quick-action grids.
+- Desktop browsers: fixed left navigation, wider centred content and multi-column forms.
+
+Install/use:
+- iPhone/iPad: open the published HTTPS site in Safari → Share → Add to Home Screen.
+- Android: open in Chrome → Install app / Add to Home screen.
+- Desktop: open in a supported browser and use its Install app option when offered.
+
+The app shell is cached for offline launch after the first successful online visit. Local health entries are stored in browser localStorage, not encrypted or synchronised. This is still an early prototype; test on actual iOS, Android, tablet and desktop devices before relying on it for important records.
