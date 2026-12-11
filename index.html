@@ -156,18 +156,64 @@ textarea:focus-visible, a:focus-visible { outline: 3px solid var(--lime); outlin
   *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
 
+
+/* iPhone-first coaching screens */
+#coach .hero { margin-top: 10px; }
+#coach textarea { min-height: 112px; }
+#coach .item { margin: 9px 0; }
+#coach .item b { margin-bottom: 5px; }
+#coach .notice { line-height: 1.55; }
+#aiConsent { accent-color: var(--lime); }
+@media (max-width: 380px) { #coach .head h2 {font-size:16px;} }
+@media (min-width: 600px) { .more-links { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (min-width: 900px) { .more-links { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
 </style></head><body><main class="app">
 <header class="top"><div><div class="brand">JABBED-IT</div><div class="muted">YOUR SHOTS. YOUR PROGRESS. YOUR JOURNEY.</div></div><span class="pill">LOCAL · OFFLINE-FIRST</span></header>
 <section id="today" class="page active"><div class="hero"><div class="eyebrow">YOUR HEALTH JOURNEY</div><h1>Small steps.<br>Real progress.</h1><p class="muted">Your GLP-1 companion. Your records stay in this browser on this device.</p></div><div class="stats"><div class="stat"><strong id="shotCount">0</strong><span>Shots logged</span></div><div class="stat"><strong id="medCount">0</strong><span>Medications</span></div><div class="stat"><strong id="weightNow">—</strong><span>Latest weight</span></div></div><div class="head"><h2>Quick actions</h2><span class="muted" id="todayDate"></span></div><div class="grid"><button class="tile" onclick="go('shots')">💉<b>Log a shot</b><small>Injection journal</small></button><button class="tile" onclick="go('meds')">💊<b>Medications</b><small>Scripts and pharmacy</small></button><button class="tile" onclick="go('food')">🥗<b>Food & water</b><small>Meals and hydration</small></button><button class="tile" onclick="go('progress')">📈<b>Progress</b><small>Weight and measures</small></button></div><div class="head"><h2>Coming up</h2><button class="btn alt" onclick="go('appointments')">Appointments</button></div><div id="upcoming" class="card empty">Nothing entered yet.</div><div class="notice">Tracking only, not medical advice. Follow your prescriber's instructions. The app never calculates or recommends doses.</div></section>
+<section id="coach" class="page">
+<div class="head"><h2>AI Weight & Food Coach</h2><span class="pill">Offline insights</span></div>
+<div class="hero"><div class="eyebrow">YOUR PERSONAL HEALTH PATTERNS</div><h1>Let's understand<br>your progress.</h1><p class="muted">JABBED-IT reviews the information you choose to log and helps explore possible patterns — never a diagnosis.</p></div>
+<div class="notice"><b>Honest status:</b> The offline coach below uses transparent checks on your own logs. Live generative AI is not connected yet; it needs a secure server endpoint. No health information is sent anywhere by this offline analysis.</div>
+<div class="head"><h2>What your logs show</h2><span class="muted">Based on saved entries</span></div>
+<div id="coachInsights"></div>
+<div class="head"><h2>Ask your coach</h2><span class="muted">Private by default</span></div>
+<div class="card">
+<label for="coachQuestion" class="muted">What would you like help understanding?</label>
+<textarea id="coachQuestion" placeholder="For example: Why has my weight stayed the same? What could I eat for more protein?"></textarea>
+<div class="actions"><button class="btn" onclick="askCoach()">Review my logs</button><button class="btn alt" onclick="document.getElementById('coachQuestion').value='What are some easy high-protein meals?';askCoach()">Food ideas</button></div>
+<div id="coachAnswer" class="notice hide" aria-live="polite"></div>
+<label class="muted" style="display:flex;gap:9px;align-items:flex-start;margin-top:12px"><input id="aiConsent" type="checkbox" style="width:20px;min-width:20px;min-height:20px;margin:0"> I consent to sending my selected tracking summary to a secure JABBED-IT AI service when one is configured. This is optional and off by default.</label>
+</div>
+<div class="head"><h2>Food ideas</h2><span class="muted">South African-friendly</span></div>
+<div class="card">
+<div class="item"><b>Protein options</b><span class="muted">Eggs, pilchards, chicken, fish, plain Greek yoghurt, maas, cottage cheese, beans and lentils.</span></div>
+<div class="item"><b>Fibre-rich choices</b><span class="muted">Beans, lentils, oats, vegetables, fruit with the skin where suitable, and wholegrain bread.</span></div>
+<div class="item"><b>Simple meal pattern</b><span class="muted">Choose a protein, add vegetables or fruit, then include a comfortable portion of a high-fibre starch such as beans, oats, brown rice or wholegrain bread.</span></div>
+<div class="item"><b>When appetite is low</b><span class="muted">Try smaller, manageable meals and start with the protein portion. Keep fluids going. If nausea or other symptoms make eating difficult, contact your prescriber or dietitian.</span></div>
+<p class="muted">These are general food ideas, not a prescribed diet or protein target. Kidney disease, heart failure, food allergies and other conditions can change what is appropriate.</p>
+</div>
+<div class="notice">JABBED-IT will not recommend a dose change, tell you to take extra medication, set a calorie limit, or prescribe exercise. Discuss persistent lack of progress, side effects or concerns about your treatment with your prescriber.</div>
+</section>
 <section id="shots" class="page"><div class="head"><h2>Injection journal</h2><button class="btn" onclick="toggle('shotForm')">+ Log shot</button></div><div class="card hide" id="shotForm"><form id="shotAdd" class="form"><div class="field"><label>Date</label><input type="date" name="date" required></div><div class="field"><label>Time</label><input type="time" name="time"></div><div class="field"><label>Medication</label><input name="med" placeholder="Prescribed medicine"></div><div class="field"><label>Dose (copy from script)</label><input name="dose"></div><div class="field"><label>Site</label><select name="site"><option>Abdomen left</option><option>Abdomen right</option><option>Thigh left</option><option>Thigh right</option><option>Upper arm left</option><option>Upper arm right</option></select></div><div class="field"><label>Notes</label><input name="notes"></div><div class="field full"><button class="btn">Save shot</button></div></form></div><div id="shotList"></div></section>
 <section id="meds" class="page"><div class="head"><h2>Medication cabinet</h2><button class="btn" onclick="toggle('medForm')">+ Add medication</button></div><div class="notice">Enter only the instructions provided by your clinician. Collection dates and repeats are user-entered; this app does not decide when medication is due.</div><div class="card hide" id="medForm"><form id="medAdd" class="form"><div class="field"><label>Medication</label><input name="name" required></div><div class="field"><label>Strength</label><input name="strength"></div><div class="field full"><label>Instructions (as prescribed)</label><input name="instructions"></div><div class="field"><label>Prescribing doctor</label><input name="doctor"></div><div class="field"><label>Script issue date</label><input type="date" name="issue"></div><div class="field"><label>Script expiry</label><input type="date" name="expiry"></div><div class="field"><label>Repeats remaining</label><input type="number" min="0" name="repeats"></div><div class="field"><label>Pharmacy name</label><input name="pharmacy"></div><div class="field"><label>Branch / address</label><input name="branch"></div><div class="field"><label>Telephone</label><input name="phone"></div><div class="field"><label>Next collection date</label><input type="date" name="pickup"></div><div class="field"><label>Reminder date</label><input type="date" name="reminder"></div><div class="field full"><button class="btn">Save medication</button></div></form></div><div id="medList"></div></section>
 <section id="appointments" class="page"><div class="head"><h2>Doctor appointments</h2><button class="btn" onclick="toggle('apptForm')">+ Add</button></div><div class="card hide" id="apptForm"><form id="apptAdd" class="form"><div class="field"><label>Appointment / doctor</label><input name="title" required></div><div class="field"><label>Date</label><input type="date" name="date" required></div><div class="field"><label>Time</label><input type="time" name="time"></div><div class="field"><label>Practice</label><input name="practice"></div><div class="field"><label>Location</label><input name="location"></div><div class="field"><label>Telephone</label><input name="phone"></div><div class="field full"><label>Notes</label><textarea name="notes"></textarea></div><div class="field full"><button class="btn">Save appointment</button></div></form></div><div id="apptList"></div></section>
-<section id="food" class="page"><div class="head"><h2>Food & hydration</h2><button class="btn" onclick="toggle('foodForm')">+ Log food</button></div><div class="card"><div class="row"><b>Water today</b><b id="waterTotal">0 ml</b></div><div class="actions"><button class="btn alt" onclick="water(250)">+250 ml</button><button class="btn alt" onclick="water(500)">+500 ml</button></div></div><div class="card hide" id="foodForm"><form id="foodAdd" class="form"><div class="field"><label>Date</label><input type="date" name="date" required></div><div class="field"><label>Meal</label><select name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div><div class="field full"><label>Food / drink</label><input name="food" required></div><div class="field"><label>Portion</label><input name="portion"></div><div class="field"><label>Protein (g, optional)</label><input type="number" name="protein" step=".1"></div><div class="field"><label>Calories estimate</label><input type="number" name="calories"></div><div class="field full"><button class="btn">Save meal</button></div></form></div><div id="foodList"></div><div class="notice">AI food photo analysis and barcode lookup require a separate online service and are not included in the offline core yet.</div></section>
+<section id="food" class="page"><div class="head"><h2>Food & hydration</h2><button class="btn" onclick="toggle('foodForm')">+ Log food</button></div><div class="card"><div class="row"><b>Water today</b><b id="waterTotal">0 ml</b></div><div class="actions"><button class="btn alt" onclick="water(250)">+250 ml</button><button class="btn alt" onclick="water(500)">+500 ml</button></div></div><div class="card hide" id="foodForm"><form id="foodAdd" class="form"><div class="field"><label>Date</label><input type="date" name="date" required></div><div class="field"><label>Meal</label><select name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div><div class="field full"><label>Food / drink</label><input name="food" required></div><div class="field"><label>Portion</label><input name="portion"></div><div class="field"><label>Protein (g, optional)</label><input type="number" name="protein" step=".1"></div><div class="field"><label>Fibre (g, optional)</label><input type="number" name="fibre" step=".1"></div><div class="field"><label>Calories estimate</label><input type="number" name="calories"></div><div class="field full"><button class="btn">Save meal</button></div></form></div><div id="foodList"></div><div class="notice">AI food photo analysis and barcode lookup require a separate online service and are not included in the offline core yet.</div></section>
 <section id="progress" class="page"><div class="head"><h2>Weight & measurements</h2><button class="btn" onclick="toggle('weightForm')">+ Log weight</button></div><div class="card hide" id="weightForm"><form id="weightAdd" class="form"><div class="field"><label>Date</label><input type="date" name="date" required></div><div class="field"><label>Weight (kg)</label><input type="number" step=".1" name="weight" required></div><div class="field"><label>Waist (cm)</label><input type="number" step=".1" name="waist"></div><div class="field"><label>Hips (cm)</label><input type="number" step=".1" name="hips"></div><div class="field full"><button class="btn">Save</button></div></form></div><div id="weightList"></div></section>
 <section id="wellbeing" class="page"><div class="head"><h2>Symptoms & wellbeing</h2><button class="btn" onclick="toggle('symForm')">+ Add entry</button></div><div class="card hide" id="symForm"><form id="symAdd" class="form"><div class="field"><label>Date</label><input type="date" name="date" required></div><div class="field"><label>Symptom</label><select name="symptom"><option>Nausea</option><option>Constipation</option><option>Reflux</option><option>Fatigue</option><option>Headache</option><option>Pain</option><option>Other</option></select></div><div class="field"><label>Severity</label><select name="severity"><option>Mild</option><option>Moderate</option><option>Severe</option></select></div><div class="field full"><label>Notes / possible triggers</label><textarea name="notes"></textarea></div><div class="field full"><button class="btn">Save entry</button></div></form></div><div id="symList"></div><div class="notice">Do not assume new or different neurological symptoms are your usual migraine. Seek emergency medical assessment for sudden weakness, facial droop, speech difficulty or vision loss.</div></section>
 <section id="activity" class="page"><div class="head"><h2>Activity journal</h2><button class="btn" onclick="toggle('actForm')">+ Record</button></div><div class="notice">No step targets or activity scores. Do not exercise through pain or neurological symptoms. Follow your clinician's guidance and stop if symptoms worsen.</div><div class="card hide" id="actForm"><form id="actAdd" class="form"><div class="field"><label>Date</label><input type="date" name="date" required></div><div class="field"><label>Activity</label><input name="activity" required></div><div class="field"><label>Duration (minutes)</label><input name="duration" type="number"></div><div class="field"><label>How did it feel?</label><select name="feeling"><option>Comfortable</option><option>Some discomfort</option><option>Stopped due to symptoms</option></select></div><div class="field full"><button class="btn">Save activity</button></div></form></div><div id="actList"></div></section>
 <section id="import" class="page"><div class="head"><h2>Prescription & email import</h2></div><div class="notice">Paste email text below. The app highlights possible relevant lines for you to review. It does not connect to your inbox or auto-approve medical information.</div><div class="card"><textarea id="emailText" placeholder="Paste pharmacy or doctor's email here…"></textarea><div class="actions"><button class="btn" onclick="extract()">Find key lines</button></div><div id="extractResult"></div></div><div class="card"><b>Email forwarding</b><p class="muted">A private forwarding address needs a secure mail service and domain and is not configured yet.</p></div></section>
-<section id="more" class="page"><div class="head"><h2>More & privacy</h2></div>
+<section id="more" class="page"><div class="head"><h2>More & settings</h2></div>
+<div class="head"><h2>Track and manage</h2><span class="muted">All your tools</span></div>
+<div class="more-links">
+<button class="tile" onclick="go('shots')">💉<b>Injection journal</b><small>Record your shots</small></button>
+<button class="tile" onclick="go('meds')">💊<b>Medications</b><small>Scripts and pharmacy</small></button>
+<button class="tile" onclick="go('appointments')">🗓️<b>Appointments</b><small>Doctors and visits</small></button>
+<button class="tile" onclick="go('wellbeing')">🫶<b>Wellbeing</b><small>Symptoms and triggers</small></button>
+<button class="tile" onclick="go('activity')">🪑<b>Activity</b><small>Movement journal</small></button>
+<button class="tile" onclick="go('import')">✉️<b>Prescription import</b><small>Email and documents</small></button>
+<button class="tile" onclick="go('coach')">✦<b>AI Coach</b><small>Weight and food insights</small></button>
+</div>
 <div class="head"><h2>Other sections</h2><span class="muted">Tap to open</span></div>
 <div class="more-links">
 <button class="tile" onclick="go('appointments')">🗓️<b>Appointments</b><small>Doctors and visits</small></button>
@@ -176,7 +222,7 @@ textarea:focus-visible, a:focus-visible { outline: 3px solid var(--lime); outlin
 <button class="tile" onclick="go('import')">✉️<b>Prescription import</b><small>Email and documents</small></button>
 </div>
 <div class="card"><b>Local data</b><p class="muted">Records stay in this browser on this device. This early release does not encrypt records or sync them to the cloud. Export backups regularly. Clearing Safari website data may erase your records.</p><div class="actions"><button class="btn" onclick="backup()">Export backup</button><label class="btn alt" for="restore">Import backup</label><input class="hide" id="restore" type="file" accept="application/json"></div></div><div class="card"><b>Calendar</b><p class="muted">Export appointments to Apple Calendar to use its reminders.</p><button class="btn alt" onclick="calendar()">Export calendar (.ics)</button></div><div class="card"><b>Delete local records</b><button class="btn alt" onclick="wipe()">Delete all data</button></div><div class="notice">This app is a personal tracking prototype, not a medical device or substitute for clinical care. It does not diagnose, calculate doses or recommend treatment.</div></section>
-</main><nav class="nav" aria-label="Main navigation"><button class="active" data-p="today" onclick="go('today')"><i>⌂</i>Today</button><button data-p="shots" onclick="go('shots')"><i>💉</i>Shots</button><button data-p="meds" onclick="go('meds')"><i>💊</i>Meds</button><button data-p="food" onclick="go('food')"><i>🥗</i>Food</button><button data-p="progress" onclick="go('progress')"><i>▥</i>Progress</button><button data-p="more" onclick="go('more')"><i>•••</i>More</button></nav>
+</main><nav class="nav" aria-label="Main navigation"><button class="active" data-p="today" onclick="go('today')"><i>⌂</i>Today</button><button data-p="coach" onclick="go('coach')"><i>✦</i>Coach</button><button data-p="food" onclick="go('food')"><i>🥗</i>Food</button><button data-p="progress" onclick="go('progress')"><i>▥</i>Progress</button><button data-p="more" onclick="go('more')"><i>•••</i>More</button></nav>
 <script>
 const K='jabbedIt.offline.v1',today=()=>new Date().toISOString().slice(0,10);
 const empty=()=>({shots:[],meds:[],appointments:[],food:[],weights:[],symptoms:[],activities:[],water:{}});
@@ -191,7 +237,7 @@ function bind(form,arr,names,box){document.getElementById(form).addEventListener
 bind('shotAdd','shots',['date','time','med','dose','site','notes'],'shotForm');
 bind('medAdd','meds',['name','strength','instructions','doctor','issue','expiry','repeats','pharmacy','branch','phone','pickup','reminder'],'medForm');
 bind('apptAdd','appointments',['title','date','time','practice','location','phone','notes'],'apptForm');
-bind('foodAdd','food',['date','meal','food','portion','protein','calories'],'foodForm');
+bind('foodAdd','food',['date','meal','food','portion','protein','fibre','calories'],'foodForm');
 bind('weightAdd','weights',['date','weight','waist','hips'],'weightForm');
 bind('symAdd','symptoms',['date','symptom','severity','notes'],'symForm');
 bind('actAdd','activities',['date','activity','duration','feeling'],'actForm');
@@ -203,13 +249,118 @@ document.getElementById('shotCount').textContent=db.shots.length;document.getEle
 document.getElementById('shotList').innerHTML=mapList('shots',x=>item((x.med||'Injection')+' · '+(x.dose||'Dose not entered'),[x.date,x.time,x.site,x.notes].filter(Boolean).join(' · '),'shots',x.id),'No injections logged yet.');
 document.getElementById('medList').innerHTML=mapList('meds',x=>item(x.name+' '+x.strength,[x.instructions,x.doctor,'Repeats: '+(x.repeats||'not entered'),'Pharmacy: '+(x.pharmacy||'not entered'),x.branch,x.phone,'Collection: '+(x.pickup||'not set'),'Script expiry: '+(x.expiry||'not set')].filter(Boolean).join(' · '),'meds',x.id),'No medications added.');
 document.getElementById('apptList').innerHTML=mapList('appointments',x=>item(x.title,[x.date,x.time,x.practice,x.location,x.phone,x.notes].filter(Boolean).join(' · '),'appointments',x.id),'No appointments added.');
-document.getElementById('foodList').innerHTML=mapList('food',x=>item(x.meal+' · '+x.food,[x.date,x.portion,x.calories?x.calories+' kcal':'',x.protein?x.protein+'g protein':''].filter(Boolean).join(' · '),'food',x.id),'No meals logged.');
+document.getElementById('foodList').innerHTML=mapList('food',x=>item(x.meal+' · '+x.food,[x.date,x.portion,x.calories?x.calories+' kcal':'',x.protein?x.protein+'g protein':'',x.fibre?x.fibre+'g fibre':''].filter(Boolean).join(' · '),'food',x.id),'No meals logged.');
 document.getElementById('weightList').innerHTML=mapList('weights',x=>item(x.weight+' kg',[x.date,x.waist?'Waist '+x.waist+' cm':'',x.hips?'Hips '+x.hips+' cm':''].filter(Boolean).join(' · '),'weights',x.id),'No measurements yet.');
 document.getElementById('symList').innerHTML=mapList('symptoms',x=>item(x.symptom+' · '+x.severity,[x.date,x.notes].filter(Boolean).join(' · '),'symptoms',x.id),'No wellbeing entries.');
 document.getElementById('actList').innerHTML=mapList('activities',x=>item(x.activity,[x.date,x.duration?x.duration+' minutes':'',x.feeling].filter(Boolean).join(' · '),'activities',x.id),'No activity recorded.');
 document.getElementById('waterTotal').textContent=(db.water[today()]||0)+' ml';
 let upcoming=[...db.appointments.map(x=>({t:x.title,d:x.date,k:'Appointment'})),...db.meds.filter(x=>x.pickup).map(x=>({t:x.name+' · pharmacy collection',d:x.pickup,k:'Collection'}))].filter(x=>x.d>=today()).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5);
-document.getElementById('upcoming').innerHTML=upcoming.length?upcoming.map(x=>'<div class="row"><b>'+esc(x.t)+'</b><span class="pill">'+esc(x.d)+'</span></div>').join('<hr>'):'Nothing upcoming entered yet.'}
+document.getElementById('upcoming').innerHTML=upcoming.length?upcoming.map(x=>'<div class="row"><b>'+esc(x.t)+'</b><span class="pill">'+esc(x.d)+'</span></div>').join('<hr>'):'Nothing upcoming entered yet.';renderCoach();}
+
+function coachSnapshot() {
+  const weights = [...db.weights].filter(x=>x.date && Number.isFinite(Number(x.weight))).sort((a,b)=>a.date.localeCompare(b.date));
+  const now = new Date();
+  const cutoff = new Date(now); cutoff.setDate(cutoff.getDate()-28);
+  const recentWeights = weights.filter(x=>new Date(x.date+'T12:00:00')>=cutoff);
+  const meals = db.food.filter(x=>x.date && new Date(x.date+'T12:00:00')>=new Date(now.getTime()-7*86400000));
+  const mealDays = new Set(meals.map(x=>x.date));
+  const proteinEntries = meals.filter(x=>x.protein!=='' && x.protein!=null && Number.isFinite(Number(x.protein)));
+  const fibreEntries = meals.filter(x=>x.fibre!=='' && x.fibre!=null && Number.isFinite(Number(x.fibre)));
+  const constipation = db.symptoms.filter(x=>(x.symptom||'').toLowerCase().includes('constipation')).slice(0,10);
+  return {
+    weightCount:recentWeights.length, weightStart:recentWeights[0]||null,
+    weightEnd:recentWeights[recentWeights.length-1]||null,
+    weightChange:recentWeights.length>=2?Number(recentWeights[recentWeights.length-1].weight)-Number(recentWeights[0].weight):null,
+    mealCount7d:meals.length, mealDays7d:mealDays.size,
+    proteinCount7d:proteinEntries.length,
+    proteinAverageLoggedEntry:proteinEntries.length?proteinEntries.reduce((s,x)=>s+Number(x.protein),0)/proteinEntries.length:null,
+    fibreCount7d:fibreEntries.length,
+    fibreAverageLoggedEntry:fibreEntries.length?fibreEntries.reduce((s,x)=>s+Number(x.fibre),0)/fibreEntries.length:null,
+    constipationEntries:constipation.length, waterTodayMl:Number(db.water[today()]||0),
+    weights:recentWeights.slice(-8),
+    meals:meals.slice(0,30).map(x=>({date:x.date,meal:x.meal,food:x.food,portion:x.portion,protein:x.protein,fibre:x.fibre,calories:x.calories})),
+    symptoms:db.symptoms.slice(0,12).map(x=>({date:x.date,symptom:x.symptom,severity:x.severity})),
+    shotsLogged:db.shots.length
+  };
+}
+function coachInsightCards(s) {
+  const cards=[];
+  if(s.weightCount<3 || !s.weightStart || !s.weightEnd ||
+     (new Date(s.weightEnd.date+'T12:00:00')-new Date(s.weightStart.date+'T12:00:00'))<14*86400000) {
+    cards.push(['Not enough weight history yet','Log weight consistently under similar conditions over several weeks. A few readings cannot establish a genuine plateau.']);
+  } else {
+    const days=Math.max(1,Math.round((new Date(s.weightEnd.date+'T12:00:00')-new Date(s.weightStart.date+'T12:00:00'))/86400000));
+    const delta=s.weightChange;
+    const direction=delta<0?'down':delta>0?'up':'unchanged';
+    cards.push(['Your logged weight trend','Across '+days+' days, your entries are '+direction+' by '+Math.abs(delta).toFixed(1)+' kg from first to latest. This is a scale trend, not a diagnosis or proof of fat change; fluid, bowel contents and weighing conditions can affect readings.']);
+  }
+  if(s.mealDays7d<4 || s.mealCount7d<7) {
+    cards.push(['Food diary needs more detail','You logged '+s.mealCount7d+' meal entries across '+s.mealDays7d+' of the last 7 days. That is not enough to estimate your overall eating pattern or explain a weight plateau. Add meals, snacks, drinks and portions where possible.']);
+  } else {
+    cards.push(['Food diary coverage','You logged '+s.mealCount7d+' meal entries across '+s.mealDays7d+' days in the last week. This gives a useful starting point, but missed snacks, drinks, cooking oils, spreads and portion sizes can still affect the picture.']);
+  }
+  if(s.proteinCount7d===0) {
+    cards.push(['Protein is not recorded yet','Add approximate protein amounts to meals when you know them. On GLP-1 treatment, guidance highlights adequate protein and overall nutrition; the app will not invent a personal gram target.']);
+  } else {
+    cards.push(['Protein entries','Protein is recorded for '+s.proteinCount7d+' of '+s.mealCount7d+' logged meal entries. The average entered value is '+s.proteinAverageLoggedEntry.toFixed(1)+' g per recorded entry, not a daily total. Portions and missing entries matter, so this alone cannot tell whether you get enough.']);
+  }
+  if(s.fibreCount7d===0) {
+    cards.push(['Fibre information is missing','Record fibre when it is available. Beans, lentils, oats, vegetables and whole fruit can help you build a fibre-containing eating pattern; increase fibre gradually and drink enough fluids.']);
+  } else {
+    cards.push(['Fibre entries','Fibre is recorded for '+s.fibreCount7d+' meal entries. The average entered value is '+s.fibreAverageLoggedEntry.toFixed(1)+' g per recorded entry. Missing portions and incomplete food data mean this is not a daily intake estimate.']);
+  }
+  if(s.constipationEntries>0) {
+    cards.push(['Constipation appears in your symptom log','Constipation and changes in bowel contents can affect comfort and scale readings. This does not prove it explains your weight trend. Contact your clinician for persistent or severe symptoms.']);
+  }
+  return cards;
+}
+function renderCoach() {
+  const target=document.getElementById('coachInsights');
+  if(!target) return;
+  const s=coachSnapshot();
+  target.innerHTML=coachInsightCards(s).map(([title,body])=>'<div class="item"><b>'+esc(title)+'</b><span class="muted">'+esc(body)+'</span></div>').join('');
+}
+function offlineCoachReply(question,s) {
+  const q=(question||'').toLowerCase();
+  const cards=coachInsightCards(s);
+  const opening='I can review patterns in your saved logs, but I cannot determine a medical cause from a diary alone.';
+  if(/why|plateau|stall|not losing|not loosing|same weight|stuck/.test(q)) {
+    return opening+'\n\n'+cards[0][1]+'\n\n'+cards[1][1]+'\n\nOther things that can temporarily mask scale change include fluid shifts, constipation and weighing at different times or conditions. If progress remains limited or you are worried about treatment response, discuss your full history and plan with your prescriber. Do not change your dose based on this app.';
+  }
+  if(/food|eat|meal|protein|breakfast|lunch|dinner|recipe/.test(q)) {
+    return 'Try building manageable meals around a protein food first, then add vegetables or fruit and a comfortable portion of a high-fibre starch. Examples: eggs with wholegrain toast; plain yoghurt or maas with fruit and oats; pilchards or chicken with vegetables; lentils or beans with vegetables; fish with a small portion of pap and greens. If appetite is low, smaller meals may be easier. These are general ideas, not a personal prescription.';
+  }
+  if(/fibre|constipat/.test(q)) {
+    return cards[3][1]+'\n\nConsider oats, beans, lentils, vegetables and whole fruit, increasing gradually. Keep fluids adequate. Persistent or severe constipation should be discussed with a healthcare professional.';
+  }
+  return opening+'\n\n'+cards.map(x=>x[0]+': '+x[1]).join('\n\n')+'\n\nFor a more specific review, keep logging weights, meals, portions and symptoms. Live AI is not connected in this version.';
+}
+async function askCoach() {
+  const q=document.getElementById('coachQuestion').value.trim();
+  const box=document.getElementById('coachAnswer');
+  if(!q){box.classList.remove('hide');box.textContent='Type a question first, such as “Why has my weight stayed the same?”';return;}
+  const s=coachSnapshot();
+  box.classList.remove('hide');
+  box.textContent='Reviewing the entries saved on this device…';
+  const config=window.JABBED_IT_AI || {};
+  const consent=document.getElementById('aiConsent')?.checked===true;
+  if(consent && config.endpoint) {
+    try {
+      const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,summary:s,locale:'en-ZA'})});
+      if(!response.ok) throw new Error('AI service returned '+response.status);
+      const payload=await response.json();
+      if(typeof payload.answer!=='string' || !payload.answer.trim()) throw new Error('AI service response was incomplete');
+      box.textContent=payload.answer;
+      return;
+    } catch(error) {
+      box.textContent='The online AI service could not be reached. Here are your private offline insights instead.\n\n'+offlineCoachReply(q,s);
+      return;
+    }
+  }
+  box.textContent=offlineCoachReply(q,s);
+  if(consent && !config.endpoint) box.textContent+='\n\nLive AI is not connected yet. No tracking information was sent.';
+}
+
 function water(n){db.water[today()]=(db.water[today()]||0)+n;save()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='jabbed-it-backup.json';a.click();URL.revokeObjectURL(a.href)}
 document.getElementById('restore').addEventListener('change',async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(confirm('Replace local app data with backup?')){db={...empty(),...v};save()}}catch{alert('Could not read backup file')}});
