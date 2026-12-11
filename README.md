@@ -45,3 +45,11 @@ Install/use:
 - Desktop: open in a supported browser and use its Install app option when offered.
 
 The app shell is cached for offline launch after the first successful online visit. Local health entries are stored in browser localStorage, not encrypted or synchronised. This is still an early prototype; test on actual iOS, Android, tablet and desktop devices before relying on it for important records.
+
+## Smart Coach
+The Coach tab includes on-device pattern checks of logged weight, food, protein/fibre entries and selected symptoms. These are educational hints, not diagnoses or proof of why weight is or is not changing. The offline coach does not send data to a server.
+
+Live generative AI is not connected yet. A backend contract and safety/privacy requirements are in `AI-COACH-BACKEND.md`. A secure HTTPS endpoint and server-side provider secret are required. The consent box is off by default.
+
+## Nutrition guidance
+The app offers general food ideas (protein foods, fibre-rich foods, manageable meals) and does not prescribe an individual calorie, protein or exercise target. Personal targets require suitable clinical context and may need a registered dietitian.
