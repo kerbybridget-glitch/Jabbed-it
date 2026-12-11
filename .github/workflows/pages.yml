@@ -31,7 +31,7 @@ jobs:
           missing = [item for item in required if item not in html]
           if missing:
               raise SystemExit("Missing required app elements: " + ", ".join(missing))
-          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
           if not scripts:
               raise SystemExit("No inline app script found")
           Path("/tmp/jabbed-it-app.js").write_text(scripts[-1], encoding="utf-8")
