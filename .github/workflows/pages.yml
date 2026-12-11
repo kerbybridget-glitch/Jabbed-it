@@ -21,6 +21,23 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Validate HTML and JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          required = ["id=\"today\"", "id=\"coach\"", "id=\"food\"", "id=\"progress\"", "id=\"more\"", "id=\"coachInsights\"", "id=\"coachQuestion\""]
+          missing = [item for item in required if item not in html]
+          if missing:
+              raise SystemExit("Missing required app elements: " + ", ".join(missing))
+          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("No inline app script found")
+          Path("/tmp/jabbed-it-app.js").write_text(scripts[-1], encoding="utf-8")
+          print("Required mobile app sections found.")
+          PY
+          node --check /tmp/jabbed-it-app.js
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
